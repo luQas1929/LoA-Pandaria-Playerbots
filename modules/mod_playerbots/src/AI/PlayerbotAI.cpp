@@ -246,6 +246,7 @@ PlayerbotAI::PlayerbotAI(Player* bot)
     // creators[] but never wired to an opcode, so it could never fire; DeadStrategy schedules "accept
     // resurrect" on it.
     botOutgoingPacketHandlers.AddHandler(SMSG_RESURRECT_REQUEST, "resurrect request");
+    botOutgoingPacketHandlers.AddHandler(SMSG_SUMMON_REQUEST, "summon request");  // beyond AC: Journey.h
     // #163 S8 (AC parity, PlayerbotAI.cpp:203): wires the "duel requested" WorldPacketTrigger to the
     // opcode DuelStrategy needs (schedules "accept duel").
     botOutgoingPacketHandlers.AddHandler(SMSG_DUEL_REQUESTED, "duel requested");

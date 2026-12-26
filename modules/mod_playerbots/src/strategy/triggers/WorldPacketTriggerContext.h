@@ -39,6 +39,7 @@ public:
         // #149 (AC WorldPacketTriggerContext.h:28): fires on the incoming SMSG_RESURRECT_REQUEST so
         // DeadStrategy can schedule "accept resurrect".
         creators["resurrect request"] = &WorldPacketTriggerContext::resurrect_request;
+        creators["summon request"] = &WorldPacketTriggerContext::summon_request;
 
         // #163 S8 (AC parity, DuelStrategy.cpp): fires on the incoming SMSG_DUEL_REQUESTED so
         // DuelStrategy can schedule "accept duel".
@@ -129,6 +130,7 @@ private:
     static Trigger* revive_from_corpse(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "revive from corpse"); }
 
     static Trigger* levelup(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "levelup"); }
+    static Trigger* summon_request(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "summon request"); }
     static Trigger* resurrect_request(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "resurrect request"); }
     static Trigger* duel_requested(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "duel requested"); }
     static Trigger* receive_text_emote(PlayerbotAI* botAI) { return new WorldPacketTrigger(botAI, "receive text emote"); }

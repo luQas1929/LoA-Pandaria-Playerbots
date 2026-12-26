@@ -2,6 +2,7 @@
 
 #include "Event.h"
 #include "Group.h"
+#include "Journey.h"
 #include "ObjectAccessor.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotTextMgr.h"
@@ -61,7 +62,7 @@ bool AcceptInvitationAction::Execute(Event event)
 
     // AC AcceptInvitationAction.cpp:61-64 (#177): summon the bot to the inviter if it accepted from
     // out of sight range.
-    if (sPlayerbotAIConfig->summonWhenGroup && bot->GetDistance(inviter) > sPlayerbotAIConfig->sightDistance)
+    if (sPlayerbotAIConfig->summonWhenGroup && !Journey::ReplacesSummon(bot) && bot->GetDistance(inviter) > sPlayerbotAIConfig->sightDistance)
     {
         Teleport(inviter, bot, true);
     }

@@ -56,6 +56,7 @@
 #include "ResetInstancesAction.h"
 #include "StayActions.h"
 #include "TeleportToMasterAction.h"
+#include "TravelToMasterAction.h"
 #include "ImbueAction.h"
 #include "UseItemAction.h"
 #include "RevealGatheringItemAction.h"  // #377
@@ -155,6 +156,10 @@ public:
         creators["move out of collision"] = &ActionContext::move_out_of_collision;
         creators["stay"] = &ActionContext::stay;
         creators["teleport to master"] = &ActionContext::teleport_to_master;
+        creators["travel to master"] = &ActionContext::travel_to_master;
+        creators["summon request"] = &ActionContext::summon_request;
+        creators["accept summon"] = &ActionContext::accept_summon;
+        creators["click group portal"] = &ActionContext::click_group_portal;
         creators["sit"] = &ActionContext::sit;
         // #149 (AC LeaveGroupAction.h:41): ported above, adapted to this fork's PlayerbotAI
         // (no GetGroupLeader(); see the class comment in LeaveGroupAction.h).
@@ -399,6 +404,10 @@ private:
     static Action* return_to_stay_position(PlayerbotAI* botAI) { return new ReturnToStayPositionAction(botAI); }
     static Action* stay(PlayerbotAI* botAI) { return new StayAction(botAI); }
     static Action* teleport_to_master(PlayerbotAI* botAI) { return new TeleportToMasterAction(botAI); }
+    static Action* travel_to_master(PlayerbotAI* botAI) { return new TravelToMasterAction(botAI); }
+    static Action* summon_request(PlayerbotAI* botAI) { return new SummonRequestAction(botAI); }
+    static Action* accept_summon(PlayerbotAI* botAI) { return new AcceptSummonAction(botAI); }
+    static Action* click_group_portal(PlayerbotAI* botAI) { return new ClickGroupPortalAction(botAI); }
     static Action* sit(PlayerbotAI* botAI) { return new SitAction(botAI); }
     static Action* runaway(PlayerbotAI* botAI) { return new RunAwayAction(botAI); }
     // #269

@@ -200,6 +200,20 @@ AiPlayerbot.InviteChat = 0
 # Bots will be summoned to player when accept group invitation
 AiPlayerbot.SummonWhenGroup = 1
 
+# Beyond AC: grouped bots that are far away travel to you (flying mount, ground mount, flight path, boat, portal,
+# hearthstone) instead of being teleported when they log in or accept an invitation. It replaces the automatic
+# summon of SummonWhenGroup; the "summon" command still teleports. Other continents need EnableTravelNodes = 1.
+#    Default: 1
+AiPlayerbot.TravelToMaster = 1
+# With it bots also use meeting stones like players: they click the portal, and a summoned bot accepts by itself.
+# Teleport the bot after all when it finds no way to you or needs too long. 0: it asks for a summon and waits.
+#    Default: 0
+AiPlayerbot.TravelToMasterFallbackTeleport = 0
+# Beyond AC: an ungrouped roaming bot in a zone with nothing for its level uses its hearthstone or flies to a
+# town that fits its level, instead of resting there for good.
+#    Default: 1
+AiPlayerbot.LeaveWilderness = 1
+
 # Added following config
 # Selfbot permission level (0 = disabled, 1 = gm only (default), 2 = all players, 3 = activate on login)
 AiPlayerbot.SelfBotLevel = 1

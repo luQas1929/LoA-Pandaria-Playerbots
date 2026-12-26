@@ -28,6 +28,7 @@
 
 #include "Event.h"
 #include "GameObject.h"
+#include "Journey.h"
 #include "Group.h"
 #include "PetsAction.h"
 #include "PlayerbotAIConfig.h"
@@ -39,6 +40,11 @@
 
 bool UseMeetingStoneAction::Execute(Event event)
 {
+    // Journey: the stone works as for players - its portal needs a second group member to click it ("click group
+    // portal") and the summoned bot accepts the request ("accept summon") - instead of teleporting the bot at once.
+    if (Journey::Enabled())
+        return false;
+
     Player* master = GetMaster();
     if (!master)
         return false;

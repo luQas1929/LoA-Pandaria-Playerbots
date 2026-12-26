@@ -51,6 +51,13 @@ protected:
     /// flight / portal legs. Returns -1 when it does not handle this move (AC's MoveFarTo code runs), else 0/1
     /// as the move result. mayStart: build a route if no trip runs for dest; needSpecialLeg: only start a trip
     /// whose route has a transport, flight-path or portal leg.
+    /// Journey (beyond AC, see Journey.h): fly to dest on the bot's own flying mount.
+    enum FlyResult { FLY_NOT_POSSIBLE, FLY_ON_THE_WAY, FLY_LANDED };
+    FlyResult FlyFarTo(WorldPosition const& dest);
+    /// The hearthstone, with its real cast time and cooldown. True when the cast started.
+    bool UseHearthstone();
+    /// An idle, ungrouped bot in a zone that has nothing for its level hearths, or sets off for a fitting town.
+    bool LeaveWilderness();
     int32 RoamTransportMove(WorldPosition const& dest, bool mayStart, bool needSpecialLeg);
 
     /* QUEST RELATED CHECK */

@@ -20,6 +20,7 @@
 #include "Creature.h"  // before DynamicObject.h: GridObject<> comes only via Creature.h/GameObject.h
 #include "DynamicObject.h"
 #include "GameObject.h"
+#include "Journey.h"
 #include "LastMovementValue.h"
 #include "Map.h"
 #include "MMapFactory.h"
@@ -130,14 +131,15 @@ void MovementAction::UpdateMovementState()
     if (isCurrentlyRestricted || !bot->IsAlive())
         return;
 
-    Player* master = botAI ? botAI->GetMaster() : nullptr;
+    // Journey: the master only decides about flying while the bot really follows it.
+    Player* master = Journey::MovementMaster(bot, botAI ? botAI->GetMaster() : nullptr);
     ZLiquidStatus const liquidState = bot->GetLiquidStatus();
     float const gZ = bot->GetMapWaterOrGroundLevel(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     bool const onGroundZ = bot->GetPositionZ() < gZ + 1.0f;
     bool const wantsSwim = (liquidState & LIQUID_MAP_IN_WATER) || (liquidState & LIQUID_MAP_UNDER_WATER);
     bool const wantsFly = bot->HasIncreaseMountedFlightSpeedAura() || bot->HasFlyAura();
     bool const canWaterWalk = bot->HasWaterWalkAura();
-    bool const isMasterFlying = master ? master->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) : true;
+    bool const isMasterFlying = master ? master->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) : Journey::MayFly(bot);
     bool const isMasterSwimming = master ? master->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) : true;
     bool const isFlying = bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING);
     bool const isSwimming = bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING);
@@ -278,7 +280,7 @@ static bool CombatReachCanFlyStraight(Player* bot)
         return false;
 
     auto botAI = GET_PLAYERBOT_AI(bot);
-    Player* master = botAI ? botAI->GetMaster() : nullptr;
+    Player* master = Journey::MovementMaster(bot, botAI ? botAI->GetMaster() : nullptr);
     return !master || master->HasUnitMovementFlag(MOVEMENTFLAG_FLYING);
 }
 

@@ -21,6 +21,7 @@
 #include "DBCStores.h"
 #include "DBCStructure.h"
 #include "IVMapManager.h"  // VMAP_INVALID_HEIGHT_VALUE (AC :152 parachute cleanup)
+#include "Journey.h"
 #include "Map.h"           // INVALID_HEIGHT
 #include "NewRpgInfo.h"
 #include "NewRpgRoamTransport.h"
@@ -109,7 +110,7 @@ static bool ShouldLogMountDiagnostics(Player* bot)
     return bot->GetGroup() && botAI && botAI->HasRealPlayerMaster();
 }
 
-static void DismountBot(Player* bot)
+void DismountBot(Player* bot)  // external linkage: also used by Journey.cpp
 {
     if (bot->isMoving())
         bot->StopMoving();
@@ -144,7 +145,7 @@ static bool DuelAccepted(Player* bot)
 // AC: IsKnowHowFlyIn() only knows the continent maps (Player.cpp ~27781-27794), so it returns false for
 // every battleground map. AC's explicit battleground clamp is nevertheless applied at the call site in
 // Execute below (#394, AC :648), so the "no flyer in a BG" rule does not rest on that accident.
-static bool BotCanUseFlyingMount(Player* bot)
+bool BotCanUseFlyingMount(Player* bot)  // external linkage: also used by Journey.cpp
 {
     // issue: harness "ground" scenario option (goto/wander) - never fly while it runs. No-op unless
     // that scenario option is set (BotScenario::AnyActive() fast path).
@@ -182,7 +183,8 @@ bool CheckMountStateAction::isUseful()
 
     // #179 (AC CheckMountStateAction::isUseful): remember the master for Execute() - mount
     // matching only makes sense while a real master exists.
-    master = GetMaster();
+    // Journey: a bot on its own way (travelling to its master, or roaming after the group broke up) picks its own mount.
+    master = Journey::MovementMaster(bot, GetMaster());
 
     // AC :238-245: capture the shapeshift forms for Execute()/Mount(). AC only refreshes them when a master
     // exists (so they go stale otherwise); here they are reset every call, which is the same for a master and

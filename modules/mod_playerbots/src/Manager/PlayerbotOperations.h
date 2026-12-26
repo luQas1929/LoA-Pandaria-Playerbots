@@ -20,6 +20,7 @@
 
 #include "Group.h"
 #include "GroupMgr.h"
+#include "Journey.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
@@ -83,7 +84,7 @@ public:
         if (group->AddMember(target))
         {
             TC_LOG_DEBUG("playerbots", "GroupInviteOperation: Successfully added %s to group", target->GetName().c_str());
-            if (sPlayerbotAIConfig->summonWhenGroup && target->GetDistance(bot) > sPlayerbotAIConfig->sightDistance)
+            if (sPlayerbotAIConfig->summonWhenGroup && !Journey::ReplacesSummon(target) && target->GetDistance(bot) > sPlayerbotAIConfig->sightDistance)
             {
                 auto targetAI = GET_PLAYERBOT_AI(target);
                 if (targetAI)

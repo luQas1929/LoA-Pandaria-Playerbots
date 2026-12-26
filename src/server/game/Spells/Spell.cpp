@@ -2689,8 +2689,9 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         if (!farMask)
             return;
-        // find unit in world
-        unit = ObjectAccessor::GetUnit(*m_caster, target->targetGUID);
+        // find unit in world: GetUnit only looks on the caster's map, so a summon (meeting stone, warlock) never reached a
+        // player on another continent
+        unit = ObjectAccessor::FindPlayer(target->targetGUID);
         if (!unit)
             return;
 

@@ -29,6 +29,7 @@
 #include "IVMapManager.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
+#include "Journey.h"
 #include "NewRpgDuelSpot.h"  // #201 (#612): sDuelSpotMgr
 #include "NewRpgRoamTransport.h"  // #218 (beyond AC)
 #include "Map.h"
@@ -227,6 +228,16 @@ bool NewRpgBaseAction::MoveFarTo(WorldPosition dest)
             info.ChangeToIdle();
             return true;
         }
+    }
+
+    // Journey (beyond AC): take off for a destination LeaveWilderness chose, or when the ground leads nowhere (a bot
+    // on a floating platform ran from edge to edge until the 90 s stuck teleport).
+    if (Journey::WantsFlight(bot, dest, bot->GetExactDist(dest) > pathFinderDis && info.stuckAttempts >= 2 &&
+            GetMSTimeDiffToNow(info.stuckTs) >= 15 * IN_MILLISECONDS))
+    {
+        if (FlyFarTo(dest) == FLY_ON_THE_WAY)
+            return true;
+        Journey::EndFlight(bot);
     }
 
     // performance optimization

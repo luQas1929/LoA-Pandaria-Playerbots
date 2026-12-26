@@ -33,6 +33,7 @@
 #include <map>
 #include <mutex>
 #include "Helper.h"
+#include "Journey.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotGuildMgr.h"
 #include "PlayerbotRepository.h"
@@ -640,9 +641,12 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
     {
         // A class recruit may still be in a racial starting zone after initialization.
         auto const request = botLoading->find(bot->GetGUID());
-        if (request != botLoading->end() && request->second)
+        bool const classRecruit = request != botLoading->end() && request->second;
+        if (classRecruit)
             PlayerbotPrepareFarTeleport(bot, master->GetMapId());
-        bot->TeleportTo(master->GetWorldLocation());
+        // Journey: a known bot starts from where it logged out and travels to its master on its own.
+        if (classRecruit || !Journey::ReplacesSummon(bot))
+            bot->TeleportTo(master->GetWorldLocation());
     }
 
     uint32 accountId = bot->GetSession()->GetAccountId();

@@ -1,5 +1,6 @@
 #include "FollowMasterStrategy.h"
 
+#include "Journey.h"
 #include "Playerbots.h"
 
 NextAction** FollowMasterStrategy::getDefaultActions()
@@ -16,4 +17,8 @@ void FollowMasterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     if (sPlayerbotAIConfig->followTeleport)
         triggers.push_back(new TriggerNode("master on other map",
             NextAction::array(0, new NextAction("teleport to master", 110.0f), nullptr)));
+    // Beyond AC: travel to a master that is far away instead of being summoned (AiPlayerbot.TravelToMaster).
+    if (Journey::Enabled())
+        triggers.push_back(new TriggerNode("master far away",
+            NextAction::array(0, new NextAction("travel to master", 20.0f), nullptr)));
 }

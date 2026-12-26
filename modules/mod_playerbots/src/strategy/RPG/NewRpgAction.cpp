@@ -8,6 +8,8 @@
 
 #include "NewRpgAction.h"
 
+#include "Journey.h"
+
 #include "BotScenario.h"
 #include "Creature.h"
 #include "GameObject.h"
@@ -351,9 +353,17 @@ bool NewRpgStatusUpdateAction::Execute(Event /*event*/)
     NewRpgStatus status = info.GetStatus();
     // #945: an errand whose status left GO_CAMP / WANDER_NPC ends here, with its reason logged.
     TownErrand::Watch(bot, status);
+    // Journey: the bot left the group on its way to the master; that destination is no longer its own.
+    if (Journey::AbortIfUngrouped(bot))
+    {
+        info.ChangeToIdle();
+        return true;
+    }
     switch (status)
     {
         case RPG_IDLE:
+            if (LeaveWilderness())
+                return true;
             return RandomChangeStatus({RPG_GO_CAMP, RPG_GO_GRIND, RPG_WANDER_RANDOM, RPG_WANDER_NPC, RPG_DO_QUEST,
                                        RPG_TRAVEL_FLIGHT, RPG_REST, RPG_OUTDOOR_PVP, RPG_DUEL_SPOT});
 
@@ -538,7 +548,7 @@ bool NewRpgGoCampAction::Execute(Event /*event*/)
 {
     // #890 (BEYOND AC): no quest-giver detour while the bot's roam trip holds it for a transport leg - the detour to an NPC on
     // the Orgrimmar tower walked the waiting bot up and down the ramp and reset its dock wait (wait-again x12).
-    if (!RoamTransport::HoldsForTransportLeg(bot) && SearchQuestGiverAndAcceptOrReward())
+    if (!RoamTransport::HoldsForTransportLeg(bot) && !Journey::Flying(bot) && SearchQuestGiverAndAcceptOrReward())
         return true;
 
     if (auto* data = std::get_if<NewRpgInfo::GoCamp>(&botAI->GetRpgInfo().data))

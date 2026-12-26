@@ -22,6 +22,10 @@ void WorldPacketHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     // opcode numbers (AC PlayerbotAI.cpp:302-303), so those nodes never fire on AC; kept dead the same way here (no handler).
     triggers.push_back(new TriggerNode("not enough money", NextAction::array(0, new NextAction("tell not enough money", relevance), nullptr)));
     triggers.push_back(new TriggerNode("not enough reputation", NextAction::array(0, new NextAction("tell not enough reputation", relevance), nullptr)));
+    // Beyond AC (Journey.h): a meeting stone / warlock summon like between players.
+    triggers.push_back(new TriggerNode("summon request", NextAction::array(0, new NextAction("summon request", relevance), nullptr)));
+    triggers.push_back(new TriggerNode("summon pending", NextAction::array(0, new NextAction("accept summon", relevance), nullptr)));
+    triggers.push_back(new TriggerNode("group portal", NextAction::array(0, new NextAction("click group portal", 25.0f), nullptr)));
     triggers.push_back(new TriggerNode("guild invite", NextAction::array(0, new NextAction("guild accept", relevance), nullptr)));
     triggers.push_back(new TriggerNode("petition offer", NextAction::array(0, new NextAction("petition sign", relevance), nullptr)));
     triggers.push_back(new TriggerNode("uninvite guid", NextAction::array(0, new NextAction("uninvite", relevance), nullptr)));

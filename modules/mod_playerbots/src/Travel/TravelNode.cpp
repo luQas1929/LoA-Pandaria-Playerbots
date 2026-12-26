@@ -174,6 +174,12 @@ thread_local bool t_preferShipRoute = false;
 
 void PlayerbotSetPreferShipRoute(bool prefer) { t_preferShipRoute = prefer; }
 
+// Journey.cpp: a bot on its way to its master wants the goal's map. The normal cross-map search ends on the first
+// walkable node of any other map, which sent a bot in Orgrimmar to Tirisfal although the zeppelin to Northrend leaves
+// 90 yd from that dock, and left one from Outland at the Dark Portal.
+thread_local bool t_routeToGoalMap = false;
+void PlayerbotSetRouteToGoalMap(bool on) { t_routeToGoalMap = on; }
+
 // #956 (BEYOND AC): RoamTransport sets this around its route search (BuildRoute) only; every other caller keeps AC's
 // search. Transport links whose object is in the list (the transports this bot just failed a dock wait at,
 // NewRpgRoamTransport.cpp RememberTransportFail) are no links for that search, nor are static (type-11) transports that
@@ -1385,7 +1391,8 @@ TravelNodeRoute TravelNodeMap::getRoute(TravelNode* start, TravelNode* goal, Pla
         closed.push_back(currentNode);
 
         if (currentNode->dataNode == goal ||
-            (currentNode->dataNode->getMapId() != start->getMapId() && currentNode->dataNode->isWalking()))
+            (currentNode->dataNode->getMapId() != start->getMapId() && currentNode->dataNode->isWalking() &&
+             (!t_routeToGoalMap || currentNode->dataNode->getMapId() == goal->getMapId())))
         {
             TravelNodeStub* parent = currentNode->parent;
 
@@ -2793,7 +2800,17 @@ void TravelNodeMap::LoadOrGenerate()
     TC_LOG_INFO("playerbots", "Travel nodes: stored version='%s' (this build '%s')",
                 stored.empty() ? "<none>" : stored.c_str(), DATA_VERSION);
 
-    if (stored != DATA_VERSION)
+    // A graph without a version marker is the shipped one (AC's data, its stops corrected for 5.4.8 by the SQL updates).
+    // It must not be thrown away: the generator below has no pathfinding without a bot (WorldPosition::getPathStepFrom),
+    // so a regenerated graph has no walking links and no route can be built over it.
+    bool const adoptStored = stored.empty() && PlayerbotsDatabase.Query("SELECT 1 FROM playerbots_travelnode_link LIMIT 1");
+    if (adoptStored)
+    {
+        TC_LOG_INFO("playerbots", "Travel nodes: the stored graph has no version, using it as '%s'", DATA_VERSION);
+        WriteStoredDataVersion();
+    }
+
+    if (stored != DATA_VERSION && !adoptStored)
     {
         TC_LOG_INFO("playerbots",
                     "Travel nodes: stored data is '%s', this build generates '%s' - discarding and regenerating "
