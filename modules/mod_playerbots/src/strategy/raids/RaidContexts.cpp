@@ -18,6 +18,12 @@
 #include "MopToesActionContext.h"
 #include "MopToesTriggerContext.h"
 #include "MopToesValueContext.h"
+#include "MopSooActionContext.h"
+#include "MopSooTriggerContext.h"
+#include "MopSooValueContext.h"
+#include "MopTotActionContext.h"
+#include "MopTotTriggerContext.h"
+#include "MopTotValueContext.h"
 #include "MopMsvTriggerContext.h"
 #include "MopMsvValueContext.h"
 #include "RaidStrategyContext.h"
@@ -33,6 +39,8 @@ void RaidContexts::AddActionContexts(NamedObjectContextList<Action>& actionConte
     actionContexts.Add(new MopMsvActionContext());
     actionContexts.Add(new MopHofActionContext());
     actionContexts.Add(new MopToesActionContext());
+    actionContexts.Add(new MopTotActionContext());
+    actionContexts.Add(new MopSooActionContext());
 }
 
 void RaidContexts::AddTriggerContexts(NamedObjectContextList<Trigger>& triggerContexts)
@@ -41,6 +49,8 @@ void RaidContexts::AddTriggerContexts(NamedObjectContextList<Trigger>& triggerCo
     triggerContexts.Add(new MopMsvTriggerContext());
     triggerContexts.Add(new MopHofTriggerContext());
     triggerContexts.Add(new MopToesTriggerContext());
+    triggerContexts.Add(new MopTotTriggerContext());
+    triggerContexts.Add(new MopSooTriggerContext());
 }
 
 void RaidContexts::AddValueContexts(NamedObjectContextList<UntypedValue>& valueContexts)
@@ -48,4 +58,6 @@ void RaidContexts::AddValueContexts(NamedObjectContextList<UntypedValue>& valueC
     valueContexts.Add(new MopMsvValueContext());
     valueContexts.Add(new MopHofValueContext());
     valueContexts.Add(new MopToesValueContext());
+    valueContexts.Add(new MopTotValueContext());
+    valueContexts.Add(new MopSooValueContext());
 }
